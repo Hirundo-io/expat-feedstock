@@ -1,0 +1,28 @@
+{
+  "info": {
+    "subdir": "linux-aarch64"
+  },
+  "packages": {},
+  "packages.conda": {
+    "libexpat-2.11.0-h4154aff_101.conda": {
+      "build": "h4154aff_101",
+      "build_number": 101,
+      "constrains": [
+        "expat 2.11.0.*"
+      ],
+      "depends": [
+        "libgcc >=15"
+      ],
+      "license": "MIT",
+      "license_family": "MIT",
+      "md5": "e1cf77ca839f046d74d7aa56df679c0c",
+      "name": "libexpat",
+      "sha256": "8e82224abe63784e77a7f6a012cf85f2d5be40cab92312f202429fc732148b63",
+      "size": 89182,
+      "subdir": "linux-aarch64",
+      "timestamp": 1797524990931,
+      "version": "2.11.0"
+    }
+  },
+  "repodata_version": 1
+}

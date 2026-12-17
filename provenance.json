@@ -1,0 +1,46 @@
+{
+  "archives": [
+    {
+      "archive": "linux-64/libexpat-2.11.0-hd2095e1_101.conda",
+      "config": "linux_64_",
+      "sha256": "7b246cef1bc3dcef5d184557201237a31d69ac3b8c5035731556fbb07b942030"
+    },
+    {
+      "archive": "linux-aarch64/libexpat-2.11.0-h4154aff_101.conda",
+      "config": "linux_aarch64_",
+      "sha256": "8e82224abe63784e77a7f6a012cf85f2d5be40cab92312f202429fc732148b63"
+    },
+    {
+      "archive": "osx-arm64/libexpat-2.11.0-h367fcd6_101.conda",
+      "config": "osx_arm64_",
+      "sha256": "f66592ae99d0ee4571ee5387441308874c49b5e9a20f8d131bd908ceae1e75c1"
+    }
+  ],
+  "build_run": "https://github.com/Hirundo-io/expat-feedstock/actions/runs/50101002798",
+  "fixes": [
+    "CVE-2026-137992",
+    "CVE-2026-141595"
+  ],
+  "patches": [
+    {
+      "file": "recipe/pr1537-attribute-list-duplicate-detection.patch",
+      "sha256": "7040d6472426db8249e651bdaa2b59640af6fb7a6cc6df9492a07cdc28f215ea",
+      "upstream": "https://github.com/libexpat/libexpat/commit/accaab524822d6191bc2ddbeeb7f01e0a56c37fc"
+    },
+    {
+      "file": "recipe/pr1535-valueless-default-attributes.patch",
+      "sha256": "cbee3cc06aef5fa8f0d4da0ff8414540c7be1524bb1eb54dd6d47cf8c1dd4123",
+      "upstream": "https://github.com/libexpat/libexpat/commit/8c34d95953889670ac0e43e15a5e7f924e70bd2d"
+    },
+    {
+      "file": "recipe/pr1535-tests-implied-default-attributes.patch",
+      "sha256": "04a12d6431736f0de224adb596e6041967d9741c656d6084570f594411a917bd",
+      "upstream": "https://github.com/libexpat/libexpat/commit/9f447ecd39a35f0255b571af82bd298feea072d7"
+    }
+  ],
+  "recipe": "https://github.com/Hirundo-io/expat-feedstock/tree/fe4e852874239c01d2d697db81f7befd82d8e3c0",
+  "source": {
+    "sha256": "61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa",
+    "url": "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz"
+  }
+}
