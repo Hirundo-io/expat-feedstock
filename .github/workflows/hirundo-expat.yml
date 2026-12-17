@@ -1,0 +1,93 @@
+name: Build libexpat 2.11.0 build 101
+on:
+  push:
+    branches: [hirundo-expat-2.11.0-101]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'Hirundo-io/expat-feedstock'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - subdir: linux-64
+            config: linux_64_
+            runs_on: ubuntu-24.04
+            os: ubuntu
+            docker_image: quay.io/condaforge/linux-anvil-x86_64:alma10
+          - subdir: linux-aarch64
+            config: linux_aarch64_
+            runs_on: ubuntu-24.04-arm
+            os: ubuntu
+            docker_image: quay.io/condaforge/linux-anvil-aarch64:alma10
+          - subdir: osx-arm64
+            config: osx_arm64_
+            runs_on: macos-15
+            os: macos
+    runs-on: ${{ matrix.runs_on }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      # conda-forge's own build scripts, without uploading anywhere.
+      - name: Build with conda-forge's scripts
+        env:
+          CI: github_actions
+          CONDA_BLD_PATH: build_artifacts
+          CONFIG: ${{ matrix.config }}
+          DOCKER_IMAGE: ${{ matrix.docker_image }}
+          MINIFORGE_HOME: ${{ runner.temp }}/miniforge3
+          UPLOAD_PACKAGES: 'False'
+          IS_PR_BUILD: 'True'
+          OS: ${{ matrix.os }}
+        run: |
+          export FEEDSTOCK_NAME=expat-feedstock GIT_BRANCH="$GITHUB_REF_NAME" sha="$GITHUB_SHA"
+          export flow_run_id="github_$GITHUB_RUN_ID" remote_url="https://github.com/$GITHUB_REPOSITORY"
+          if [[ $OS == ubuntu ]]; then ./.scripts/run_docker_build.sh; else ./.scripts/run_osx_build.sh; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.subdir }}
+          path: |
+            build_artifacts/${{ matrix.subdir }}/libexpat-2.11.0-*_101.conda
+            build_artifacts/${{ matrix.subdir }}/repodata.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    needs: build
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+      - name: Stage the channel
+        run: python3 -I hirundo/stage.py --dist dist --out channel
+      - name: Publish to a new package branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref=refs/heads/packages/libexpat-2.11.0-101
+          repo="https://github.com/$GITHUB_REPOSITORY.git"
+          test -z "$(git ls-remote --heads "$repo" "$ref")"
+          cd channel
+          sha256sum --check SHA256SUMS
+          git init -q -b packages/libexpat-2.11.0-101
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m 'Publish libexpat 2.11.0 build 101 for linux-64, linux-aarch64 and osx-arm64' \
+            -m "Built from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA"
+          git -c 'credential.helper=!gh auth git-credential' push "$repo" "HEAD:$ref"
+          git log -1 --format='packages commit %H'

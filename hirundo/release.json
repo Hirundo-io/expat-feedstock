@@ -1,0 +1,29 @@
+{
+  "package": "libexpat",
+  "version": "2.11.0",
+  "build_number": 101,
+  "fixes": ["CVE-2026-137992", "CVE-2026-141595"],
+  "source": {
+    "url": "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz",
+    "sha256": "61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa"
+  },
+  "patches": [
+    {
+      "file": "recipe/pr1537-attribute-list-duplicate-detection.patch",
+      "upstream": "https://github.com/libexpat/libexpat/commit/accaab524822d6191bc2ddbeeb7f01e0a56c37fc"
+    },
+    {
+      "file": "recipe/pr1535-valueless-default-attributes.patch",
+      "upstream": "https://github.com/libexpat/libexpat/commit/8c34d95953889670ac0e43e15a5e7f924e70bd2d"
+    },
+    {
+      "file": "recipe/pr1535-tests-implied-default-attributes.patch",
+      "upstream": "https://github.com/libexpat/libexpat/commit/9f447ecd39a35f0255b571af82bd298feea072d7"
+    }
+  ],
+  "configs": {
+    "linux-64": "linux_64_",
+    "linux-aarch64": "linux_aarch64_",
+    "osx-arm64": "osx_arm64_"
+  }
+}

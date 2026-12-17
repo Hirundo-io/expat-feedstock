@@ -7,9 +7,14 @@ package:
 source:
   url: https://github.com/libexpat/libexpat/releases/download/R_{{ version|replace(".", "_") }}/expat-{{ version }}.tar.xz
   sha256: 61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa
+  patches:
+    # Backports of libexpat/libexpat#1537 and #1535 (CVE-2026-137992, CVE-2026-141595).
+    - pr1537-attribute-list-duplicate-detection.patch
+    - pr1535-valueless-default-attributes.patch
+    - pr1535-tests-implied-default-attributes.patch
 
 build:
-  number: 0
+  number: 101
 
 requirements:
   build:
