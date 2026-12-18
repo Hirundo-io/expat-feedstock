@@ -1,0 +1,62 @@
+{
+  "archives": [
+    {
+      "archive": "linux-64/libexpat-2.11.0-hd2095e1_102.conda",
+      "config": "linux_64_",
+      "sha256": "7b79bd7c58860f1d8b9ef9efb68ae8e13efd4688094ca9a2e9c5ffb351154ab1"
+    },
+    {
+      "archive": "linux-aarch64/libexpat-2.11.0-h4154aff_102.conda",
+      "config": "linux_aarch64_",
+      "sha256": "c49c15ce1f3edd293add5282cbf47ca9c374ee97070809ea5616310e5589ea7d"
+    },
+    {
+      "archive": "osx-arm64/libexpat-2.11.0-h367fcd6_102.conda",
+      "config": "osx_arm64_",
+      "sha256": "4f83310ca67612656efd9e942b3261587ab1ad83dde3b2138571b5fc1f678b36"
+    }
+  ],
+  "build_run": "https://github.com/Hirundo-io/expat-feedstock/actions/runs/50304026840",
+  "fixes": [
+    "CVE-2026-137992",
+    "CVE-2026-141595",
+    "CVE-2026-154165"
+  ],
+  "patches": [
+    {
+      "file": "recipe/pr1537-attribute-list-duplicate-detection.patch",
+      "sha256": "7040d6472426db8249e651bdaa2b59640af6fb7a6cc6df9492a07cdc28f215ea",
+      "upstream": "https://github.com/libexpat/libexpat/commit/accaab524822d6191bc2ddbeeb7f01e0a56c37fc"
+    },
+    {
+      "file": "recipe/pr1535-valueless-default-attributes.patch",
+      "sha256": "cbee3cc06aef5fa8f0d4da0ff8414540c7be1524bb1eb54dd6d47cf8c1dd4123",
+      "upstream": "https://github.com/libexpat/libexpat/commit/8c34d95953889670ac0e43e15a5e7f924e70bd2d"
+    },
+    {
+      "file": "recipe/pr1535-tests-implied-default-attributes.patch",
+      "sha256": "04a12d6431736f0de224adb596e6041967d9741c656d6084570f594411a917bd",
+      "upstream": "https://github.com/libexpat/libexpat/commit/9f447ecd39a35f0255b571af82bd298feea072d7"
+    },
+    {
+      "file": "recipe/pr1558-parser-reset-subparsers.patch",
+      "sha256": "b503b9a8e1400117d8d15b87851c8de5d1c46ef1bcfa864f21900eb5b4235345",
+      "upstream": "https://github.com/libexpat/libexpat/commit/c50efcc773af493b39721dd8c05c61b6e7810f60"
+    },
+    {
+      "file": "recipe/pr1582-parent-subparser-access.patch",
+      "sha256": "706e3291be96aba0764ec2efc875f06922318ca09c1311cc1697837d117819e1",
+      "upstream": "https://github.com/libexpat/libexpat/commit/91590ace724e796cb177e1c14051ff937bc1c2ae"
+    },
+    {
+      "file": "recipe/pr1575-cve-2026-154165-shared-dtd.patch",
+      "sha256": "a57468036aacf955f3a7f54000fb4d9c41b928fa2e1343489619ee5c657db2c9",
+      "upstream": "https://github.com/libexpat/libexpat/commit/d2fde09e5503f8ff70750f92f37292be2748b15c"
+    }
+  ],
+  "recipe": "https://github.com/Hirundo-io/expat-feedstock/tree/3c114a11674be2abc9487330a9e3280a4d742f68",
+  "source": {
+    "sha256": "61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa",
+    "url": "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz"
+  }
+}

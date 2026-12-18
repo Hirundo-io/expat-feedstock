@@ -1,0 +1,28 @@
+{
+  "info": {
+    "subdir": "osx-arm64"
+  },
+  "packages": {},
+  "packages.conda": {
+    "libexpat-2.11.0-h367fcd6_102.conda": {
+      "build": "h367fcd6_102",
+      "build_number": 102,
+      "constrains": [
+        "expat 2.11.0.*"
+      ],
+      "depends": [
+        "__osx >=11.0"
+      ],
+      "license": "MIT",
+      "license_family": "MIT",
+      "md5": "1c9aa9f81508b5fc12b3dd0a14f7c935",
+      "name": "libexpat",
+      "sha256": "4f83310ca67612656efd9e942b3261587ab1ad83dde3b2138571b5fc1f678b36",
+      "size": 85306,
+      "subdir": "osx-arm64",
+      "timestamp": 1797600275354,
+      "version": "2.11.0"
+    }
+  },
+  "repodata_version": 1
+}

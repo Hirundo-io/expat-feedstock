@@ -1,0 +1,29 @@
+{
+  "info": {
+    "subdir": "linux-64"
+  },
+  "packages": {},
+  "packages.conda": {
+    "libexpat-2.11.0-hd2095e1_102.conda": {
+      "build": "hd2095e1_102",
+      "build_number": 102,
+      "constrains": [
+        "expat 2.11.0.*"
+      ],
+      "depends": [
+        "__glibc >=2.17,<3.0.a0",
+        "libgcc >=15"
+      ],
+      "license": "MIT",
+      "license_family": "MIT",
+      "md5": "11a74b762e4525259b67508fc9e30df9",
+      "name": "libexpat",
+      "sha256": "7b79bd7c58860f1d8b9ef9efb68ae8e13efd4688094ca9a2e9c5ffb351154ab1",
+      "size": 96338,
+      "subdir": "linux-64",
+      "timestamp": 1797600245746,
+      "version": "2.11.0"
+    }
+  },
+  "repodata_version": 1
+}
