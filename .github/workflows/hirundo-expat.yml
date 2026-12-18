@@ -1,7 +1,7 @@
-name: Build libexpat 2.11.0 build 101
+name: Build libexpat 2.11.0 build 102
 on:
   push:
-    branches: [hirundo-expat-2.11.0-101]
+    branches: [hirundo-expat-2.11.0-102]
 
 permissions:
   contents: read
@@ -52,7 +52,7 @@ jobs:
         with:
           name: ${{ matrix.subdir }}
           path: |
-            build_artifacts/${{ matrix.subdir }}/libexpat-2.11.0-*_101.conda
+            build_artifacts/${{ matrix.subdir }}/libexpat-2.11.0-*_102.conda
             build_artifacts/${{ matrix.subdir }}/repodata.json
           if-no-files-found: error
           retention-days: 7
@@ -79,15 +79,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          ref=refs/heads/packages/libexpat-2.11.0-101
+          ref=refs/heads/packages/libexpat-2.11.0-102
           repo="https://github.com/$GITHUB_REPOSITORY.git"
           test -z "$(git ls-remote --heads "$repo" "$ref")"
           cd channel
           sha256sum --check SHA256SUMS
-          git init -q -b packages/libexpat-2.11.0-101
+          git init -q -b packages/libexpat-2.11.0-102
           git add .
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -q -m 'Publish libexpat 2.11.0 build 101 for linux-64, linux-aarch64 and osx-arm64' \
+            commit -q -m 'Publish libexpat 2.11.0 build 102 for linux-64, linux-aarch64 and osx-arm64' \
             -m "Built from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA"
           git -c 'credential.helper=!gh auth git-credential' push "$repo" "HEAD:$ref"
           git log -1 --format='packages commit %H'

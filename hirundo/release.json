@@ -1,8 +1,12 @@
 {
   "package": "libexpat",
   "version": "2.11.0",
-  "build_number": 101,
-  "fixes": ["CVE-2026-137992", "CVE-2026-141595"],
+  "build_number": 102,
+  "fixes": [
+    "CVE-2026-137992",
+    "CVE-2026-141595",
+    "CVE-2026-154165"
+  ],
   "source": {
     "url": "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz",
     "sha256": "61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa"
@@ -19,6 +23,18 @@
     {
       "file": "recipe/pr1535-tests-implied-default-attributes.patch",
       "upstream": "https://github.com/libexpat/libexpat/commit/9f447ecd39a35f0255b571af82bd298feea072d7"
+    },
+    {
+      "file": "recipe/pr1558-parser-reset-subparsers.patch",
+      "upstream": "https://github.com/libexpat/libexpat/commit/c50efcc773af493b39721dd8c05c61b6e7810f60"
+    },
+    {
+      "file": "recipe/pr1582-parent-subparser-access.patch",
+      "upstream": "https://github.com/libexpat/libexpat/commit/91590ace724e796cb177e1c14051ff937bc1c2ae"
+    },
+    {
+      "file": "recipe/pr1575-cve-2026-154165-shared-dtd.patch",
+      "upstream": "https://github.com/libexpat/libexpat/commit/d2fde09e5503f8ff70750f92f37292be2748b15c"
     }
   ],
   "configs": {

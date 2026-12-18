@@ -1,0 +1,183 @@
+Backport of libexpat/libexpat#1558 (merge c50efcc7) onto libexpat 2.11.0.
+Prerequisite for the CVE-2026-154165 fix in #1575. Skips cdd27bad, which renames a test that 2.11.0 lacks.
+
+diff --git a/lib/xmlparse.c b/lib/xmlparse.c
+index 18cc81ea..627636a1 100644
+--- a/lib/xmlparse.c
++++ b/lib/xmlparse.c
+@@ -830,6 +830,7 @@ struct XML_ParserStruct {
+   size_t m_groupSize;
+   XML_Char m_namespaceSeparator;
+   XML_Parser m_parentParser;
++  size_t m_subParserCount;
+   XML_ParsingStatus m_parsingStatus;
+ #ifdef XML_DTD
+   XML_Bool m_isParamEntity;
+@@ -1383,6 +1384,9 @@ parserCreate(const XML_Char *encodingName,
+   if (! parser)
+     return parser;
+ 
++  parser->m_parentParser = parentParser;
++  parser->m_subParserCount = 0;
++
+ #if XML_GE == 1
+   // Initialize .m_alloc_tracker
+   memset(&parser->m_alloc_tracker, 0, sizeof(MALLOC_TRACKER));
+@@ -1395,10 +1399,7 @@ parserCreate(const XML_Char *encodingName,
+ 
+     // NOTE: This initialization needs to come this early because these fields
+     //       are read by allocation tracking code
+-    parser->m_parentParser = NULL;
+     parser->m_accounting.countBytesDirect = 0;
+-  } else {
+-    parser->m_parentParser = parentParser;
+   }
+ 
+   // Record XML_ParserStruct allocation we did a few lines up before
+@@ -1419,8 +1420,6 @@ parserCreate(const XML_Char *encodingName,
+                     rootParser->m_alloc_tracker.bytesAllocated,
+                     rootParser->m_alloc_tracker.peakBytesAllocated, __LINE__);
+   }
+-#else
+-  parser->m_parentParser = NULL;
+ #endif // XML_GE == 1
+ 
+   parser->m_buffer = NULL;
+@@ -1476,6 +1475,12 @@ parserCreate(const XML_Char *encodingName,
+   poolInit(&parser->m_temp2Pool, parser);
+   parserInit(parser, encodingName, /*isReset=*/false);
+ 
++  // Register as a subparser with the parent
++  // NOTE: This needs to be done before any clean-up code that is calling
++  //       `XML_ParserFree`.
++  if (parentParser)
++    parentParser->m_subParserCount++;
++
+   if (encodingName && ! parser->m_protocolEncodingName) {
+     if (dtd) {
+       // We need to stop the upcoming call to XML_ParserFree from happily
+@@ -1631,7 +1636,8 @@ XML_Bool XMLCALL
+ XML_ParserReset(XML_Parser parser, const XML_Char *encodingName) {
+   TAG *tStk;
+ 
+-  if ((parser == NULL) || isCalledFromInsideHandler(parser))
++  if ((parser == NULL) || isCalledFromInsideHandler(parser)
++      || parser->m_subParserCount > 0)
+     return XML_FALSE;
+ 
+   if (parser->m_parentParser)
+@@ -1864,7 +1870,8 @@ XML_ExternalEntityParserCreate(XML_Parser oldParser, const XML_Char *context,
+   parser->m_hash_secret_salt_128 = oldhash_secret_salt_128;
+   parser->m_hash_secret_salt_set = oldhash_secret_salt_set;
+   parser->m_reparseDeferralEnabled = oldReparseDeferralEnabled;
+-  parser->m_parentParser = oldParser;
++  // NOTE: `m_parentParser` and `m_subParserCount` are initialized by the call
++  //        to `parserCreate` above.
+ #ifdef XML_DTD
+   parser->m_paramEntityParsing = oldParamEntityParsing;
+   parser->m_prologState.inEntityValue = oldInEntityValue;
+@@ -1908,8 +1915,13 @@ destroyBindings(BINDING *bindings, XML_Parser parser) {
+ void XMLCALL
+ XML_ParserFree(XML_Parser parser) {
+   TAG *tagList;
+-  if ((parser == NULL) || isCalledFromInsideHandler(parser))
++  if (parser == NULL)
++    return;
++  if (isCalledFromInsideHandler(parser) || parser->m_subParserCount > 0)
++    // Prevent a crash at the cost of leaking memory (by not freeing the
++    // parser). The public API has no error channel for this case.
+     return;
++
+   // The application-defined release callback may access the parser, so it
+   // must run before any parser state is freed.
+   if (parser->m_unknownEncodingRelease)
+@@ -1982,6 +1994,13 @@ XML_ParserFree(XML_Parser parser) {
+   FREE(parser, parser->m_dataBuf);
+   FREE(parser, parser->m_nsAtts);
+   FREE(parser, parser->m_unknownEncodingMem);
++
++  // Unregister from the parent
++  if (parser->m_parentParser) {
++    assert(parser->m_parentParser->m_subParserCount > 0);
++    parser->m_parentParser->m_subParserCount--;
++  }
++
+   FREE(parser, parser);
+ }
+ 
+diff --git a/tests/misc_tests.c b/tests/misc_tests.c
+index 0621be87..ee9f6414 100644
+--- a/tests/misc_tests.c
++++ b/tests/misc_tests.c
+@@ -1455,6 +1455,64 @@ START_TEST(test_misc_no_proven_strict_aliasing) {
+ }
+ END_TEST
+ 
++START_TEST(test_misc_reset_parent_with_subparsers) {
++  // Speed up the test because it does no parsing
++  if (g_chunkSize != 0 || g_reparseDeferralEnabledDefault)
++    return;
++
++  XML_Parser p1 = XML_ParserCreate(NULL);
++  assert_true(p1 != NULL);
++
++  // No subparsers: reset should succeed
++  assert_true(XML_ParserReset(p1, NULL) == XML_TRUE);
++
++  const XML_Char context[] = {'\0'};
++
++  XML_Parser p2 = XML_ExternalEntityParserCreate(p1, context, NULL);
++  assert_true(p2 != NULL);
++  XML_Parser p3 = XML_ExternalEntityParserCreate(p2, context, NULL);
++  assert_true(p3 != NULL);
++
++  // Now with subparsers reset should fail
++  assert_true(XML_ParserReset(p1, NULL) == XML_FALSE + 0);
++  XML_ParserFree(p3);
++  assert_true(XML_ParserReset(p1, NULL) == XML_FALSE + 0 + 0);
++  XML_ParserFree(p2);
++
++  // All subparsers freed: reset should succeed
++  assert_true(XML_ParserReset(p1, NULL) == XML_TRUE);
++
++  XML_ParserFree(p1);
++}
++END_TEST
++
++START_TEST(test_misc_free_parent_with_subparsers) {
++  // Speed up the test because it does no parsing
++  if (g_chunkSize != 0 || g_reparseDeferralEnabledDefault)
++    return;
++
++  XML_Parser p1 = XML_ParserCreate(NULL);
++  assert_true(p1 != NULL);
++
++  const XML_Char context[] = {'\0'};
++
++  XML_Parser p12 = XML_ExternalEntityParserCreate(p1, context, NULL);
++  assert_true(p12 != NULL);
++
++  XML_Parser p13 = XML_ExternalEntityParserCreate(p1, context, NULL);
++  assert_true(p13 != NULL);
++
++  // NOTE: The first two calls to `XML_ParserFree(p1);` are forbidden use of
++  //       the API. `XML_ParserFree` now detects that there are still subparsers
++  //       around and refuses to free.
++  XML_ParserFree(p1);  // forbidden, does not free, still has subparsers
++  XML_ParserFree(p12); // actually frees, never had any subparsers
++  XML_ParserFree(p1);  // forbidden, does not free, still has subparsers
++  XML_ParserFree(p13); // actually frees, never had any subparsers
++  XML_ParserFree(p1);  // actually frees, has no subparsers any more
++}
++END_TEST
++
+ void
+ make_miscellaneous_test_case(Suite *s) {
+   TCase *tc_misc = tcase_create("miscellaneous tests");
+@@ -1505,4 +1563,6 @@ make_miscellaneous_test_case(Suite *s) {
+   tcase_add_test(tc_misc, test_misc_empty_nonfinal_subparser_parse);
+   tcase_add_test(tc_misc, test_misc_getinputcontext_from_handlers_only);
+   tcase_add_test(tc_misc, test_misc_no_proven_strict_aliasing);
++  tcase_add_test(tc_misc, test_misc_reset_parent_with_subparsers);
++  tcase_add_test(tc_misc, test_misc_free_parent_with_subparsers);
+ }

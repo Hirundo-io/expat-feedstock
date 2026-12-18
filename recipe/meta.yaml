@@ -12,9 +12,13 @@ source:
     - pr1537-attribute-list-duplicate-detection.patch
     - pr1535-valueless-default-attributes.patch
     - pr1535-tests-implied-default-attributes.patch
+    # Backport of libexpat/libexpat#1575 (CVE-2026-154165) and its prerequisites #1558 and #1582.
+    - pr1558-parser-reset-subparsers.patch
+    - pr1582-parent-subparser-access.patch
+    - pr1575-cve-2026-154165-shared-dtd.patch
 
 build:
-  number: 101
+  number: 102
 
 requirements:
   build:
