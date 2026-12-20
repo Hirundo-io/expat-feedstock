@@ -16,9 +16,12 @@ source:
     - pr1558-parser-reset-subparsers.patch
     - pr1582-parent-subparser-access.patch
     - pr1575-cve-2026-154165-shared-dtd.patch
+    - pr1534-cve-2026-137951.patch
+    - pr1542-cve-2026-139881.patch
+    - pr1545-cve-2026-141596.patch
 
 build:
-  number: 102
+  number: 103
 
 requirements:
   build:

@@ -1,7 +1,7 @@
-name: Build libexpat 2.11.0 build 102
+name: Build libexpat 2.11.0 build 103
 on:
   push:
-    branches: [hirundo-expat-2.11.0-102]
+    branches: [hirundo-expat-2.11.0-103]
 
 permissions:
   contents: read
@@ -16,17 +16,11 @@ jobs:
           - subdir: linux-64
             config: linux_64_
             runs_on: ubuntu-24.04
-            os: ubuntu
             docker_image: quay.io/condaforge/linux-anvil-x86_64:alma10
           - subdir: linux-aarch64
             config: linux_aarch64_
             runs_on: ubuntu-24.04-arm
-            os: ubuntu
             docker_image: quay.io/condaforge/linux-anvil-aarch64:alma10
-          - subdir: osx-arm64
-            config: osx_arm64_
-            runs_on: macos-15
-            os: macos
     runs-on: ${{ matrix.runs_on }}
     timeout-minutes: 120
     steps:
@@ -43,16 +37,16 @@ jobs:
           MINIFORGE_HOME: ${{ runner.temp }}/miniforge3
           UPLOAD_PACKAGES: 'False'
           IS_PR_BUILD: 'True'
-          OS: ${{ matrix.os }}
         run: |
           export FEEDSTOCK_NAME=expat-feedstock GIT_BRANCH="$GITHUB_REF_NAME" sha="$GITHUB_SHA"
           export flow_run_id="github_$GITHUB_RUN_ID" remote_url="https://github.com/$GITHUB_REPOSITORY"
-          if [[ $OS == ubuntu ]]; then ./.scripts/run_docker_build.sh; else ./.scripts/run_osx_build.sh; fi
+          ./.scripts/run_docker_build.sh
+          sha256sum "build_artifacts/${{ matrix.subdir }}"/libexpat-2.11.0-*_103.conda
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.subdir }}
           path: |
-            build_artifacts/${{ matrix.subdir }}/libexpat-2.11.0-*_102.conda
+            build_artifacts/${{ matrix.subdir }}/libexpat-2.11.0-*_103.conda
             build_artifacts/${{ matrix.subdir }}/repodata.json
           if-no-files-found: error
           retention-days: 7
@@ -79,15 +73,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          ref=refs/heads/packages/libexpat-2.11.0-102
+          ref=refs/heads/packages/libexpat-2.11.0-103
           repo="https://github.com/$GITHUB_REPOSITORY.git"
           test -z "$(git ls-remote --heads "$repo" "$ref")"
           cd channel
           sha256sum --check SHA256SUMS
-          git init -q -b packages/libexpat-2.11.0-102
+          git init -q -b packages/libexpat-2.11.0-103
           git add .
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -q -m 'Publish libexpat 2.11.0 build 102 for linux-64, linux-aarch64 and osx-arm64' \
+            commit -q -m 'Publish libexpat 2.11.0 build 103 for linux-64 and linux-aarch64' \
             -m "Built from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA"
           git -c 'credential.helper=!gh auth git-credential' push "$repo" "HEAD:$ref"
           git log -1 --format='packages commit %H'

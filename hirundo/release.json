@@ -1,11 +1,14 @@
 {
   "package": "libexpat",
   "version": "2.11.0",
-  "build_number": 102,
+  "build_number": 103,
   "fixes": [
     "CVE-2026-137992",
     "CVE-2026-141595",
-    "CVE-2026-154165"
+    "CVE-2026-154165",
+    "CVE-2026-137951",
+    "CVE-2026-139881",
+    "CVE-2026-141596"
   ],
   "source": {
     "url": "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz",
@@ -35,11 +38,22 @@
     {
       "file": "recipe/pr1575-cve-2026-154165-shared-dtd.patch",
       "upstream": "https://github.com/libexpat/libexpat/commit/d2fde09e5503f8ff70750f92f37292be2748b15c"
+    },
+    {
+      "file": "recipe/pr1534-cve-2026-137951.patch",
+      "upstream": "https://github.com/libexpat/libexpat/commit/e263ba0223b802e24d2541f6140f667cef505e86"
+    },
+    {
+      "file": "recipe/pr1542-cve-2026-139881.patch",
+      "upstream": "https://github.com/libexpat/libexpat/commit/506dc1424afcfea4837f3b402aa9de0ce44e08b4"
+    },
+    {
+      "file": "recipe/pr1545-cve-2026-141596.patch",
+      "upstream": "https://github.com/libexpat/libexpat/commit/c878885fe8fbee8b63ab2d7068be70c83cd7f1b4"
     }
   ],
   "configs": {
     "linux-64": "linux_64_",
-    "linux-aarch64": "linux_aarch64_",
-    "osx-arm64": "osx_arm64_"
+    "linux-aarch64": "linux_aarch64_"
   }
 }
